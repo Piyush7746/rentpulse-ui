@@ -1,9 +1,9 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import { maintenanceService } from '../../backend/services/maintenance'
-import { createPropertyHistoryRecord } from './historySlice'
+import { createAction, createAsyncAction, createReducer, prependIfMissing, replaceById, removeById } from './core'
+import { maintenanceService } from '../backend/services/maintenance'
+import { createPropertyHistoryRecord } from './history'
 
-// Async thunks
-export const fetchMaintenanceRequests = createAsyncThunk(
+// Async actions
+export const fetchMaintenanceRequests = createAsyncAction(
   'maintenance/fetchMaintenanceRequests',
   async (userId, { rejectWithValue }) => {
     try {
@@ -15,7 +15,7 @@ export const fetchMaintenanceRequests = createAsyncThunk(
   }
 )
 
-export const createMaintenanceRequest = createAsyncThunk(
+export const createMaintenanceRequest = createAsyncAction(
   'maintenance/createMaintenanceRequest',
   async ({ requestData, userId }, { rejectWithValue, dispatch }) => {
     try {
@@ -44,7 +44,7 @@ export const createMaintenanceRequest = createAsyncThunk(
   }
 )
 
-export const updateMaintenanceRequest = createAsyncThunk(
+export const updateMaintenanceRequest = createAsyncAction(
   'maintenance/updateMaintenanceRequest',
   async ({ id, requestData, userId }, { rejectWithValue, dispatch }) => {
     try {
@@ -73,7 +73,7 @@ export const updateMaintenanceRequest = createAsyncThunk(
   }
 )
 
-export const updateMaintenanceStatus = createAsyncThunk(
+export const updateMaintenanceStatus = createAsyncAction(
   'maintenance/updateMaintenanceStatus',
   async ({ id, status, userId }, { rejectWithValue, dispatch, getState }) => {
     try {
@@ -106,7 +106,7 @@ export const updateMaintenanceStatus = createAsyncThunk(
   }
 )
 
-export const deleteMaintenanceRequest = createAsyncThunk(
+export const deleteMaintenanceRequest = createAsyncAction(
   'maintenance/deleteMaintenanceRequest',
   async ({ id, userId }, { rejectWithValue, dispatch }) => {
     try {
@@ -139,6 +139,11 @@ export const deleteMaintenanceRequest = createAsyncThunk(
   }
 )
 
+// Plain actions
+export const addMaintenanceRequest = createAction('maintenance/addMaintenanceRequest')
+export const updateMaintenanceRequestItem = createAction('maintenance/updateMaintenanceRequestItem')
+export const clearError = createAction('maintenance/clearError')
+
 const initialState = {
   items: [],
   loading: false,
@@ -146,79 +151,28 @@ const initialState = {
   error: null,
 }
 
-const maintenanceSlice = createSlice({
-  name: 'maintenance',
-  initialState,
-  reducers: {
-    addMaintenanceRequest: (state, action) => {
-      if (!state.items.find(item => item.id === action.payload.id)) {
-        state.items.unshift(action.payload)
-      }
-    },
-    updateMaintenanceRequestItem: (state, action) => {
-      const index = state.items.findIndex(item => item.id === action.payload.id)
-      if (index !== -1) {
-        state.items[index] = action.payload
-      }
-    },
-    clearError: (state) => {
-      state.error = null
-    },
-  },
-  extraReducers: (builder) => {
-    builder
-      // Fetch maintenance requests
-      .addCase(fetchMaintenanceRequests.pending, (state) => {
-        state.loading = true
-        state.error = null
-      })
-      .addCase(fetchMaintenanceRequests.fulfilled, (state, action) => {
-        state.loading = false
-        state.loaded = true
-        state.items = action.payload
-      })
-      .addCase(fetchMaintenanceRequests.rejected, (state, action) => {
-        state.loading = false
-        state.error = action.payload
-      })
-      // Create maintenance request
-      .addCase(createMaintenanceRequest.fulfilled, (state, action) => {
-        if (!state.items.find(item => item.id === action.payload.id)) {
-          state.items.unshift(action.payload)
-        }
-      })
-      .addCase(createMaintenanceRequest.rejected, (state, action) => {
-        state.error = action.payload
-      })
-      // Update maintenance request
-      .addCase(updateMaintenanceRequest.fulfilled, (state, action) => {
-        const index = state.items.findIndex(item => item.id === action.payload.id)
-        if (index !== -1) {
-          state.items[index] = action.payload
-        }
-      })
-      .addCase(updateMaintenanceRequest.rejected, (state, action) => {
-        state.error = action.payload
-      })
-      // Update status
-      .addCase(updateMaintenanceStatus.fulfilled, (state, action) => {
-        const index = state.items.findIndex(item => item.id === action.payload.id)
-        if (index !== -1) {
-          state.items[index] = action.payload
-        }
-      })
-      .addCase(updateMaintenanceStatus.rejected, (state, action) => {
-        state.error = action.payload
-      })
-      // Delete maintenance request
-      .addCase(deleteMaintenanceRequest.fulfilled, (state, action) => {
-        state.items = state.items.filter(item => item.id !== action.payload)
-      })
-      .addCase(deleteMaintenanceRequest.rejected, (state, action) => {
-        state.error = action.payload
-      })
-  },
-})
+const setError = (state, action) => ({ ...state, error: action.payload })
+const addItem = (state, action) => ({ ...state, items: prependIfMissing(state.items, action.payload) })
+const replaceItem = (state, action) => ({ ...state, items: replaceById(state.items, action.payload) })
 
-export const { clearError, addMaintenanceRequest, updateMaintenanceRequestItem } = maintenanceSlice.actions
-export default maintenanceSlice.reducer
+export default createReducer(initialState, {
+  [addMaintenanceRequest.type]: addItem,
+  [updateMaintenanceRequestItem.type]: replaceItem,
+  [clearError.type]: (state) => ({ ...state, error: null }),
+
+  [fetchMaintenanceRequests.pending]: (state) => ({ ...state, loading: true, error: null }),
+  [fetchMaintenanceRequests.fulfilled]: (state, action) => ({ ...state, loading: false, loaded: true, items: action.payload }),
+  [fetchMaintenanceRequests.rejected]: (state, action) => ({ ...state, loading: false, error: action.payload }),
+
+  [createMaintenanceRequest.fulfilled]: addItem,
+  [createMaintenanceRequest.rejected]: setError,
+
+  [updateMaintenanceRequest.fulfilled]: replaceItem,
+  [updateMaintenanceRequest.rejected]: setError,
+
+  [updateMaintenanceStatus.fulfilled]: replaceItem,
+  [updateMaintenanceStatus.rejected]: setError,
+
+  [deleteMaintenanceRequest.fulfilled]: (state, action) => ({ ...state, items: removeById(state.items, action.payload) }),
+  [deleteMaintenanceRequest.rejected]: setError,
+})

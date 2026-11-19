@@ -1,9 +1,9 @@
 import React from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { useAppDispatch, useAppState } from '../../state/AppStateProvider'
 import { Check } from 'lucide-react'
 import Modal from './Modal'
 import Button from './Button'
-import { createCheckoutSession, fetchSubscription } from '../../store/slices/subscriptionSlice'
+import { createCheckoutSession, fetchSubscription } from '../../state/subscription'
 
 // NOTE: Replace these placeholder Price IDs with actual Stripe Price IDs from your Stripe Dashboard
 // 1. Go to https://dashboard.stripe.com/test/products
@@ -86,9 +86,9 @@ const PLANS = [
 ]
 
 const PricingModal = ({ isOpen, onClose, message }) => {
-    const dispatch = useDispatch()
+    const dispatch = useAppDispatch()
     const [duration, setDuration] = React.useState('monthly') // 'monthly', 'half-yearly', 'yearly'
-    const { loading, error, plan: currentPlan, stripe_price_id: currentPriceId, stripe_interval: currentInterval } = useSelector(state => state.subscription)
+    const { loading, error, plan: currentPlan, stripe_price_id: currentPriceId, stripe_interval: currentInterval } = useAppState('subscription')
 
     // 1. Fresh Data: Refetch subscription on open to ensure we have latest state
     React.useEffect(() => {

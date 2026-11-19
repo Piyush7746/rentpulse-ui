@@ -1,9 +1,9 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import { paymentsService } from '../../backend/services/payments'
-import { createPropertyHistoryRecord, createTenantHistoryRecord } from './historySlice'
+import { createAction, createAsyncAction, createReducer, prependIfMissing, replaceById, removeById } from './core'
+import { paymentsService } from '../backend/services/payments'
+import { createPropertyHistoryRecord, createTenantHistoryRecord } from './history'
 
-// Async thunks
-export const fetchPayments = createAsyncThunk(
+// Async actions
+export const fetchPayments = createAsyncAction(
   'payments/fetchPayments',
   async ({ userId, page = 1, limit = 20, searchTerm = '', sortBy = 'due_date', sortOrder = 'desc', tenantId, propertyId, month }, { rejectWithValue }) => {
     try {
@@ -15,7 +15,7 @@ export const fetchPayments = createAsyncThunk(
   }
 )
 
-export const createPayment = createAsyncThunk(
+export const createPayment = createAsyncAction(
   'payments/createPayment',
   async ({ paymentData, userId }, { rejectWithValue, dispatch }) => {
     try {
@@ -44,7 +44,7 @@ export const createPayment = createAsyncThunk(
   }
 )
 
-export const updatePayment = createAsyncThunk(
+export const updatePayment = createAsyncAction(
   'payments/updatePayment',
   async ({ id, paymentData, userId }, { rejectWithValue, dispatch }) => {
     try {
@@ -73,7 +73,7 @@ export const updatePayment = createAsyncThunk(
   }
 )
 
-export const markPaymentAsPaid = createAsyncThunk(
+export const markPaymentAsPaid = createAsyncAction(
   'payments/markPaymentAsPaid',
   async (id, { rejectWithValue, dispatch, getState }) => {
     try {
@@ -128,7 +128,7 @@ export const markPaymentAsPaid = createAsyncThunk(
   }
 )
 
-export const deletePayment = createAsyncThunk(
+export const deletePayment = createAsyncAction(
   'payments/deletePayment',
   async ({ id, userId }, { rejectWithValue, dispatch }) => {
     try {
@@ -164,6 +164,11 @@ export const deletePayment = createAsyncThunk(
   }
 )
 
+// Plain actions
+export const addPaymentItem = createAction('payments/addPaymentItem')
+export const clearError = createAction('payments/clearError')
+export const setSorting = createAction('payments/setSorting')
+
 const initialState = {
   items: [],
   totalCount: 0,
@@ -174,91 +179,43 @@ const initialState = {
   loading: false,
   loaded: false,
   error: null,
-  propertyBreakdown: [], // Add breakdown to state
+  propertyBreakdown: [],
 }
 
-const paymentsSlice = createSlice({
-  name: 'payments',
-  initialState,
-  reducers: {
-    addPaymentItem: (state, action) => {
-      if (!state.items.find(item => item.id === action.payload.id)) {
-        state.items.unshift(action.payload)
-      }
-    },
-    clearError: (state) => {
-      state.error = null
-    },
-    setSorting: (state, action) => {
-      const { sortBy, sortOrder } = action.payload
-      state.sortBy = sortBy
-      state.sortOrder = sortOrder
-    },
-  },
-  extraReducers: (builder) => {
-    builder
-      // Fetch payments
-      .addCase(fetchPayments.pending, (state) => {
-        state.loading = true
-        state.error = null
-      })
-      .addCase(fetchPayments.fulfilled, (state, action) => {
-        state.loading = false
-        state.loaded = true
-        // If page 1, replace items. If > 1, append? 
-        // For standard pagination table, we usually replace.
-        // For infinite scroll, we append.
-        // Let's assume standard pagination for now.
-        state.items = action.payload.items
-        state.totalCount = action.payload.count
-        state.totalPaidAmount = action.payload.totalPaidAmount || 0
-        state.propertyBreakdown = action.payload.propertyBreakdown || [] // Store breakdown
-        state.currentPage = action.payload.page
-      })
-      .addCase(fetchPayments.rejected, (state, action) => {
-        state.loading = false
-        state.error = action.payload
-      })
-      // Create payment
-      .addCase(createPayment.fulfilled, (state, action) => {
-        if (!state.items.find(item => item.id === action.payload.id)) {
-          state.items.unshift(action.payload)
-        }
-      })
-      .addCase(createPayment.rejected, (state, action) => {
-        state.error = action.payload
-      })
-      // Update payment
-      .addCase(updatePayment.fulfilled, (state, action) => {
-        const index = state.items.findIndex(item => item.id === action.payload.id)
-        if (index !== -1) {
-          state.items[index] = action.payload
-        }
-      })
-      .addCase(updatePayment.rejected, (state, action) => {
-        state.error = action.payload
-      })
-      // Mark as paid
-      .addCase(markPaymentAsPaid.fulfilled, (state, action) => {
-        const index = state.items.findIndex(item => item.id === action.payload.id)
-        if (index !== -1) {
-          state.items[index] = action.payload
-        }
-      })
-      .addCase(markPaymentAsPaid.rejected, (state, action) => {
-        state.error = action.payload
-      })
-      // Delete payment
-      .addCase(deletePayment.fulfilled, (state, action) => {
-        state.items = state.items.filter(item => item.id !== action.payload)
-      })
-      .addCase(deletePayment.rejected, (state, action) => {
-        state.error = action.payload
-      })
-  },
-})
+const setError = (state, action) => ({ ...state, error: action.payload })
+const replaceItem = (state, action) => ({ ...state, items: replaceById(state.items, action.payload) })
 
-export const { clearError, addPaymentItem, setSorting } = paymentsSlice.actions
+export default createReducer(initialState, {
+  [addPaymentItem.type]: (state, action) => ({ ...state, items: prependIfMissing(state.items, action.payload) }),
+  [clearError.type]: (state) => ({ ...state, error: null }),
+  [setSorting.type]: (state, action) => ({ ...state, sortBy: action.payload.sortBy, sortOrder: action.payload.sortOrder }),
+
+  [fetchPayments.pending]: (state) => ({ ...state, loading: true, error: null }),
+  // Standard pagination: each page replaces the current items.
+  [fetchPayments.fulfilled]: (state, action) => ({
+    ...state,
+    loading: false,
+    loaded: true,
+    items: action.payload.items,
+    totalCount: action.payload.count,
+    totalPaidAmount: action.payload.totalPaidAmount || 0,
+    propertyBreakdown: action.payload.propertyBreakdown || [],
+    currentPage: action.payload.page,
+  }),
+  [fetchPayments.rejected]: (state, action) => ({ ...state, loading: false, error: action.payload }),
+
+  [createPayment.fulfilled]: (state, action) => ({ ...state, items: prependIfMissing(state.items, action.payload) }),
+  [createPayment.rejected]: setError,
+
+  [updatePayment.fulfilled]: replaceItem,
+  [updatePayment.rejected]: setError,
+
+  [markPaymentAsPaid.fulfilled]: replaceItem,
+  [markPaymentAsPaid.rejected]: setError,
+
+  [deletePayment.fulfilled]: (state, action) => ({ ...state, items: removeById(state.items, action.payload) }),
+  [deletePayment.rejected]: setError,
+})
 
 export const selectOverduePayments = (state) => {
   const today = new Date()
@@ -267,5 +224,3 @@ export const selectOverduePayments = (state) => {
     return payment.status === 'pending' && dueDate < today
   })
 }
-
-export default paymentsSlice.reducer

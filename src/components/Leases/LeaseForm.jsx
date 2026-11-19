@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react'
 import { Save, FileText } from 'lucide-react'
-import { useDispatch } from 'react-redux'
-import { showNotification } from '../../store/slices/notificationSlice'
+import { useAppDispatch } from '../../state/AppStateProvider'
+import { showNotification } from '../../state/notifications'
 import Modal from '../Common/Modal'
 import Button from '../Common/Button'
 import { getProvinceName } from '../../utils/templateMatcher'
 import { unitsService } from '../../backend/services/units'
 
 const LeaseForm = ({ lease, properties, tenants, onSave, onCancel }) => {
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
   // Preserve custom_lease_data (saved PDF edits) separately — it is not a form field
   // but must survive the form submission
   const [savedCustomLeaseData, setSavedCustomLeaseData] = useState(null)

@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useMemo } from 'react'
-import { useDispatch } from 'react-redux'
+import { useAppDispatch } from '../../state/AppStateProvider'
 import { useAuth } from '../../contexts/AuthContext'
-import { useExpenses, useProperties } from '../../hooks/useRedux'
-import { fetchExpenses, createExpense, updateExpense, deleteExpense } from '../../store/slices/expensesSlice'
+import { useExpenses, useProperties } from '../../hooks/useDomainState'
+import { fetchExpenses, createExpense, updateExpense, deleteExpense } from '../../state/expenses'
 import {
     showSuccessMessage,
     showErrorMessage,
     showConfirmMessage,
     hideMessageModal,
     setMessageModalLoading
-} from '../../store/slices/uiSlice'
+} from '../../state/ui'
 import { Plus, Search, DollarSign, Calendar, Trash2, FileText, RefreshCw, Edit, ExternalLink, Paperclip } from 'lucide-react'
 import Modal from '../Common/Modal'
 import Input from '../Common/Input'
@@ -18,7 +18,7 @@ import Button from '../Common/Button'
 
 const ExpensesView = () => {
     const { user } = useAuth()
-    const dispatch = useDispatch()
+    const dispatch = useAppDispatch()
 
     const expenses = useExpenses()
     const { loading } = expenses

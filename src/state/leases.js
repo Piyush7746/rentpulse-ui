@@ -1,10 +1,10 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import { leasesService } from '../../backend/services/leases'
-import { createPropertyHistoryRecord, createTenantHistoryRecord } from './historySlice'
-import { addDocument } from './documentsSlice'
+import { createAction, createAsyncAction, createReducer, prependItem, replaceById, removeById } from './core'
+import { leasesService } from '../backend/services/leases'
+import { createPropertyHistoryRecord, createTenantHistoryRecord } from './history'
+import { addDocument } from './documents'
 
-// Async thunks
-export const fetchLeases = createAsyncThunk(
+// Async actions
+export const fetchLeases = createAsyncAction(
   'leases/fetchLeases',
   async (userId, { rejectWithValue }) => {
     try {
@@ -16,7 +16,7 @@ export const fetchLeases = createAsyncThunk(
   }
 )
 
-export const fetchLeaseById = createAsyncThunk(
+export const fetchLeaseById = createAsyncAction(
   'leases/fetchLeaseById',
   async (leaseId, { rejectWithValue }) => {
     try {
@@ -28,7 +28,7 @@ export const fetchLeaseById = createAsyncThunk(
   }
 )
 
-export const fetchPublicLeaseById = createAsyncThunk(
+export const fetchPublicLeaseById = createAsyncAction(
   'leases/fetchPublicLeaseById',
   async (leaseId, { rejectWithValue }) => {
     try {
@@ -40,7 +40,7 @@ export const fetchPublicLeaseById = createAsyncThunk(
   }
 )
 
-export const createLease = createAsyncThunk(
+export const createLease = createAsyncAction(
   'leases/createLease',
   async ({ leaseData, userId }, { rejectWithValue, dispatch }) => {
     try {
@@ -97,7 +97,7 @@ export const createLease = createAsyncThunk(
   }
 )
 
-export const updateLease = createAsyncThunk(
+export const updateLease = createAsyncAction(
   'leases/updateLease',
   async ({ id, leaseData }, { rejectWithValue, dispatch, getState }) => {
     try {
@@ -133,7 +133,7 @@ export const updateLease = createAsyncThunk(
   }
 )
 
-export const deleteLease = createAsyncThunk(
+export const deleteLease = createAsyncAction(
   'leases/deleteLease',
   async ({ id, userId }, { rejectWithValue, dispatch }) => {
     try {
@@ -180,7 +180,7 @@ export const deleteLease = createAsyncThunk(
   }
 )
 
-export const finalizeTenantSigning = createAsyncThunk(
+export const finalizeTenantSigning = createAsyncAction(
   'leases/finalizeTenantSigning',
   async ({ leaseId, pdfBytes, tenantSignedAt }, { rejectWithValue, dispatch }) => {
     try {
@@ -192,7 +192,7 @@ export const finalizeTenantSigning = createAsyncThunk(
   }
 )
 
-export const finalizePublicTenantSigning = createAsyncThunk(
+export const finalizePublicTenantSigning = createAsyncAction(
   'leases/finalizePublicTenantSigning',
   async ({ leaseId, pdfBytes, tenantSignedAt }, { rejectWithValue }) => {
     try {
@@ -204,6 +204,9 @@ export const finalizePublicTenantSigning = createAsyncThunk(
   }
 )
 
+// Plain actions
+export const clearError = createAction('leases/clearError')
+
 const initialState = {
   items: [],
   loading: false,
@@ -211,58 +214,24 @@ const initialState = {
   error: null,
 }
 
-const leasesSlice = createSlice({
-  name: 'leases',
-  initialState,
-  reducers: {
-    clearError: (state) => {
-      state.error = null
-    },
-  },
-  extraReducers: (builder) => {
-    builder
-      // Fetch leases
-      .addCase(fetchLeases.pending, (state) => {
-        state.loading = true
-        state.error = null
-      })
-      .addCase(fetchLeases.fulfilled, (state, action) => {
-        state.loading = false
-        state.loaded = true
-        state.items = action.payload
-      })
-      .addCase(fetchLeases.rejected, (state, action) => {
-        state.loading = false
-        state.error = action.payload
-      })
-      // Create lease
-      .addCase(createLease.fulfilled, (state, action) => {
-        state.items.unshift(action.payload)
-      })
-      .addCase(createLease.rejected, (state, action) => {
-        state.error = action.payload
-      })
-      // Update lease
-      .addCase(updateLease.fulfilled, (state, action) => {
-        const index = state.items.findIndex(item => item.id === action.payload.id)
-        if (index !== -1) {
-          state.items[index] = action.payload
-        }
-      })
-      .addCase(updateLease.rejected, (state, action) => {
-        state.error = action.payload
-      })
-      // Delete lease
-      .addCase(deleteLease.fulfilled, (state, action) => {
-        state.items = state.items.filter(item => item.id !== action.payload)
-      })
-      .addCase(deleteLease.rejected, (state, action) => {
-        state.error = action.payload
-      })
-  },
-})
+const setError = (state, action) => ({ ...state, error: action.payload })
 
-export const { clearError } = leasesSlice.actions
+export default createReducer(initialState, {
+  [clearError.type]: (state) => ({ ...state, error: null }),
+
+  [fetchLeases.pending]: (state) => ({ ...state, loading: true, error: null }),
+  [fetchLeases.fulfilled]: (state, action) => ({ ...state, loading: false, loaded: true, items: action.payload }),
+  [fetchLeases.rejected]: (state, action) => ({ ...state, loading: false, error: action.payload }),
+
+  [createLease.fulfilled]: (state, action) => ({ ...state, items: prependItem(state.items, action.payload) }),
+  [createLease.rejected]: setError,
+
+  [updateLease.fulfilled]: (state, action) => ({ ...state, items: replaceById(state.items, action.payload) }),
+  [updateLease.rejected]: setError,
+
+  [deleteLease.fulfilled]: (state, action) => ({ ...state, items: removeById(state.items, action.payload) }),
+  [deleteLease.rejected]: setError,
+})
 
 export const selectExpiredLeases = (state) => {
   const today = new Date()
@@ -272,5 +241,3 @@ export const selectExpiredLeases = (state) => {
     return endDate < today && lease.status === 'active'
   })
 }
-
-export default leasesSlice.reducer

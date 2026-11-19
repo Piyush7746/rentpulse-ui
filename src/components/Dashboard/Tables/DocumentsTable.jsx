@@ -1,7 +1,7 @@
 import React from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { useAppDispatch, useAppState } from '../../../state/AppStateProvider'
 import { Plus, Search, FileText, Eye, Trash2, RefreshCw, Edit } from 'lucide-react'
-import { setSearchTerm, setEditingItem, setShowForm } from '../../../store/slices/uiSlice'
+import { setSearchTerm, setEditingItem, setShowForm } from '../../../state/ui'
 import TableRowSkeleton from '../../Common/TableRowSkeleton'
 import Tooltip from '../../Common/Tooltip'
 
@@ -17,8 +17,8 @@ const DocumentsTable = ({
     onRefresh,
     isReadOnly
 }) => {
-    const dispatch = useDispatch()
-    const searchTerm = useSelector(state => state.ui.searchTerm)
+    const dispatch = useAppDispatch()
+    const searchTerm = useAppState('ui').searchTerm
 
     return (
         <div className="bg-white rounded-xl shadow-md">

@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { useAppDispatch, useAppState } from '../../../state/AppStateProvider'
 import { Plus, Search, Home, Edit, Trash2, RefreshCw, Globe, Eye, EyeOff, CheckCircle, XCircle, ChevronDown, Building2 } from 'lucide-react'
-import { setSearchTerm, setEditingItem, setShowForm } from '../../../store/slices/uiSlice'
+import { setSearchTerm, setEditingItem, setShowForm } from '../../../state/ui'
 import Tooltip from '../../Common/Tooltip'
 import TableRowSkeleton from '../../Common/TableRowSkeleton'
 import SegmentedToggle from '../../Common/SegmentedToggle'
@@ -25,8 +25,8 @@ const PropertiesTable = ({
     onViewMultiUnit,
     isReadOnly
 }) => {
-    const dispatch = useDispatch()
-    const searchTerm = useSelector(state => state.ui.searchTerm)
+    const dispatch = useAppDispatch()
+    const searchTerm = useAppState('ui').searchTerm
     const [showStatusMenu, setShowStatusMenu] = useState(false)
     const [showAvailabilityMenu, setShowAvailabilityMenu] = useState(false)
     const [detailProperty, setDetailProperty] = useState(null)

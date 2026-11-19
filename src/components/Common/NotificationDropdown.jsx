@@ -1,11 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useAppDispatch, useAppState } from '../../state/AppStateProvider'
 import { Bell, X, Check, Info, AlertTriangle, AlertCircle } from 'lucide-react';
-import { removeNotification, setActiveTab } from '../../store/slices/uiSlice';
+import { removeNotification, setActiveTab } from '../../state/ui';
 
 const NotificationDropdown = ({ align = 'right' }) => {
-    const dispatch = useDispatch();
-    const notifications = useSelector(state => state.ui.notifications) || [];
+    const dispatch = useAppDispatch();
+    const notifications = useAppState('ui').notifications || [];
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef(null);
 

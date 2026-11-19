@@ -1,15 +1,15 @@
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useDispatch } from 'react-redux'
+import { useAppDispatch } from '../../state/AppStateProvider'
 import { useAuth } from '../../contexts/AuthContext'
 import { Home, LogOut, User } from 'lucide-react'
 import NotificationDropdown from '../Common/NotificationDropdown'
-import { showConfirmMessage, hideMessageModal } from '../../store/slices/uiSlice'
+import { showConfirmMessage, hideMessageModal } from '../../state/ui'
 
 const TenantPortalHeader = () => {
   const { user, signOut } = useAuth()
   const navigate = useNavigate()
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
 
   const handleSignOut = () => {
     dispatch(showConfirmMessage({

@@ -1,7 +1,7 @@
 import React from 'react'
 import DocumentsTable from '../Tables/DocumentsTable'
-import { showSuccessMessage } from '../../../store/slices/uiSlice'
-import { fetchDocuments } from '../../../store/slices/documentsSlice'
+import { showSuccessMessage } from '../../../state/ui'
+import { fetchDocuments } from '../../../state/documents'
 
 const DocumentsSection = ({
     documents,

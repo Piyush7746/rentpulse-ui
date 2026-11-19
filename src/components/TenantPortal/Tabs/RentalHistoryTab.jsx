@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { fetchMyRentalHistoryRecords, submitRentalHistoryDispute, clearError } from '../../../store/slices/rentalHistorySlice';
-import { showSuccessMessage, showErrorMessage } from '../../../store/slices/uiSlice';
+import { useAppDispatch, useAppState } from '../../../state/AppStateProvider'
+import { fetchMyRentalHistoryRecords, submitRentalHistoryDispute, clearError } from '../../../state/rentalHistory';
+import { showSuccessMessage, showErrorMessage } from '../../../state/ui';
 import RentalHistoryRecordCard from '../../RentalHistory/RentalHistoryRecordCard';
 import { Shield, AlertCircle, Search } from 'lucide-react';
 import Modal from '../../Common/Modal';
 
 const RentalHistoryTab = () => {
-    const dispatch = useDispatch();
-    const { myRecords, myRecordsLoading, error } = useSelector(state => state.rentalHistory);
+    const dispatch = useAppDispatch();
+    const { myRecords, myRecordsLoading, error } = useAppState('rentalHistory');
     const [searchTerm, setSearchTerm] = useState('');
     
     // Dispute Modal state

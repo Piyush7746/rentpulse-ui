@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useDispatch } from 'react-redux'
+import { useAppDispatch } from '../state/AppStateProvider'
 import { useNavigate } from 'react-router-dom'
 import { API_URL } from '../config/api'
 import { supabase } from '../lib/supabase'
@@ -10,7 +10,7 @@ import {
     showConfirmMessage,
     hideMessageModal,
     setMessageModalLoading
-} from '../store/slices/uiSlice'
+} from '../state/ui'
 import { loadStripe } from '@stripe/stripe-js'
 
 const stripeKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY
@@ -18,7 +18,7 @@ const stripePromise = stripeKey ? loadStripe(stripeKey) : null
 
 export const useTenantPortalLogic = () => {
     const { user, session, signOut } = useAuth()
-    const dispatch = useDispatch()
+    const dispatch = useAppDispatch()
     const navigate = useNavigate()
 
     const [tenantData, setTenantData] = useState(null)

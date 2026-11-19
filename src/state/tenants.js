@@ -1,10 +1,9 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import { tenantsService } from '../../backend/services/tenants'
-import { createTenantHistoryRecord } from './historySlice'
+import { createAction, createAsyncAction, createReducer, prependItem, replaceById, removeById } from './core'
+import { tenantsService } from '../backend/services/tenants'
+import { createTenantHistoryRecord } from './history'
 
-
-// Async thunks
-export const fetchTenants = createAsyncThunk(
+// Async actions
+export const fetchTenants = createAsyncAction(
   'tenants/fetchTenants',
   async ({ userId, page = 1, limit = 20, searchTerm = '' }, { rejectWithValue }) => {
     try {
@@ -16,7 +15,7 @@ export const fetchTenants = createAsyncThunk(
   }
 )
 
-export const createTenant = createAsyncThunk(
+export const createTenant = createAsyncAction(
   'tenants/createTenant',
   async ({ tenantData, userId }, { rejectWithValue, dispatch }) => {
     try {
@@ -47,7 +46,7 @@ export const createTenant = createAsyncThunk(
   }
 )
 
-export const updateTenant = createAsyncThunk(
+export const updateTenant = createAsyncAction(
   'tenants/updateTenant',
   async ({ id, tenantData, userId }, { rejectWithValue, dispatch }) => {
     try {
@@ -83,7 +82,7 @@ export const updateTenant = createAsyncThunk(
   }
 )
 
-export const deleteTenant = createAsyncThunk(
+export const deleteTenant = createAsyncAction(
   'tenants/deleteTenant',
   async ({ id, userId }, { rejectWithValue, dispatch }) => {
     try {
@@ -122,6 +121,9 @@ export const deleteTenant = createAsyncThunk(
   }
 )
 
+// Plain actions
+export const clearError = createAction('tenants/clearError')
+
 const initialState = {
   items: [],
   totalCount: 0,
@@ -131,60 +133,28 @@ const initialState = {
   error: null,
 }
 
-const tenantsSlice = createSlice({
-  name: 'tenants',
-  initialState,
-  reducers: {
-    clearError: (state) => {
-      state.error = null
-    },
-  },
-  extraReducers: (builder) => {
-    builder
-      // Fetch tenants
-      .addCase(fetchTenants.pending, (state) => {
-        state.loading = true
-        state.error = null
-      })
-      .addCase(fetchTenants.fulfilled, (state, action) => {
-        state.loading = false
-        state.loaded = true
-        state.items = action.payload.items
-        state.totalCount = action.payload.count
-        state.currentPage = action.payload.page
-      })
-      .addCase(fetchTenants.rejected, (state, action) => {
-        state.loading = false
-        state.error = action.payload
-      })
-      // Create tenant
-      .addCase(createTenant.fulfilled, (state, action) => {
-        state.items.unshift(action.payload)
-      })
-      .addCase(createTenant.rejected, (state, action) => {
-        state.error = action.payload
-      })
-      // Update tenant
-      .addCase(updateTenant.fulfilled, (state, action) => {
-        const index = state.items.findIndex(item => item.id === action.payload.id)
-        if (index !== -1) {
-          state.items[index] = action.payload
-        }
-      })
-      .addCase(updateTenant.rejected, (state, action) => {
-        state.error = action.payload
-      })
-      // Invite tenant
+const setError = (state, action) => ({ ...state, error: action.payload })
 
-      // Delete tenant
-      .addCase(deleteTenant.fulfilled, (state, action) => {
-        state.items = state.items.filter(item => item.id !== action.payload)
-      })
-      .addCase(deleteTenant.rejected, (state, action) => {
-        state.error = action.payload
-      })
-  },
+export default createReducer(initialState, {
+  [clearError.type]: (state) => ({ ...state, error: null }),
+
+  [fetchTenants.pending]: (state) => ({ ...state, loading: true, error: null }),
+  [fetchTenants.fulfilled]: (state, action) => ({
+    ...state,
+    loading: false,
+    loaded: true,
+    items: action.payload.items,
+    totalCount: action.payload.count,
+    currentPage: action.payload.page,
+  }),
+  [fetchTenants.rejected]: (state, action) => ({ ...state, loading: false, error: action.payload }),
+
+  [createTenant.fulfilled]: (state, action) => ({ ...state, items: prependItem(state.items, action.payload) }),
+  [createTenant.rejected]: setError,
+
+  [updateTenant.fulfilled]: (state, action) => ({ ...state, items: replaceById(state.items, action.payload) }),
+  [updateTenant.rejected]: setError,
+
+  [deleteTenant.fulfilled]: (state, action) => ({ ...state, items: removeById(state.items, action.payload) }),
+  [deleteTenant.rejected]: setError,
 })
-
-export const { clearError } = tenantsSlice.actions
-export default tenantsSlice.reducer

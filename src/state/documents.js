@@ -1,9 +1,9 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import { documentsService } from '../../backend/services/documents'
-import { createPropertyHistoryRecord } from './historySlice'
+import { createAction, createAsyncAction, createReducer, prependItem, replaceById, removeById } from './core'
+import { documentsService } from '../backend/services/documents'
+import { createPropertyHistoryRecord } from './history'
 
-// Async thunks
-export const fetchDocuments = createAsyncThunk(
+// Async actions
+export const fetchDocuments = createAsyncAction(
   'documents/fetchDocuments',
   async (userId, { rejectWithValue }) => {
     try {
@@ -15,7 +15,7 @@ export const fetchDocuments = createAsyncThunk(
   }
 )
 
-export const createDocument = createAsyncThunk(
+export const createDocument = createAsyncAction(
   'documents/createDocument',
   async ({ documentData, userId }, { rejectWithValue, dispatch }) => {
     try {
@@ -44,7 +44,7 @@ export const createDocument = createAsyncThunk(
   }
 )
 
-export const updateDocument = createAsyncThunk(
+export const updateDocument = createAsyncAction(
   'documents/updateDocument',
   async ({ id, documentData }, { rejectWithValue }) => {
     try {
@@ -56,7 +56,7 @@ export const updateDocument = createAsyncThunk(
   }
 )
 
-export const deleteDocument = createAsyncThunk(
+export const deleteDocument = createAsyncAction(
   'documents/deleteDocument',
   async ({ id, userId }, { rejectWithValue, dispatch }) => {
     try {
@@ -89,6 +89,10 @@ export const deleteDocument = createAsyncThunk(
   }
 )
 
+// Plain actions
+export const addDocument = createAction('documents/addDocument')
+export const clearError = createAction('documents/clearError')
+
 const initialState = {
   items: [],
   loading: false,
@@ -96,59 +100,23 @@ const initialState = {
   error: null,
 }
 
-const documentsSlice = createSlice({
-  name: 'documents',
-  initialState,
-  reducers: {
-    addDocument: (state, action) => {
-      state.items.unshift(action.payload)
-    },
-    clearError: (state) => {
-      state.error = null
-    },
-  },
-  extraReducers: (builder) => {
-    builder
-      // Fetch documents
-      .addCase(fetchDocuments.pending, (state) => {
-        state.loading = true
-        state.error = null
-      })
-      .addCase(fetchDocuments.fulfilled, (state, action) => {
-        state.loading = false
-        state.loaded = true
-        state.items = action.payload
-      })
-      .addCase(fetchDocuments.rejected, (state, action) => {
-        state.loading = false
-        state.error = action.payload
-      })
-      // Create document
-      .addCase(createDocument.fulfilled, (state, action) => {
-        state.items.unshift(action.payload)
-      })
-      .addCase(createDocument.rejected, (state, action) => {
-        state.error = action.payload
-      })
-      // Update document
-      .addCase(updateDocument.fulfilled, (state, action) => {
-        const index = state.items.findIndex(item => item.id === action.payload.id)
-        if (index !== -1) {
-          state.items[index] = action.payload
-        }
-      })
-      .addCase(updateDocument.rejected, (state, action) => {
-        state.error = action.payload
-      })
-      // Delete document
-      .addCase(deleteDocument.fulfilled, (state, action) => {
-        state.items = state.items.filter(item => item.id !== action.payload)
-      })
-      .addCase(deleteDocument.rejected, (state, action) => {
-        state.error = action.payload
-      })
-  },
-})
+const setError = (state, action) => ({ ...state, error: action.payload })
+const addItem = (state, action) => ({ ...state, items: prependItem(state.items, action.payload) })
 
-export const { clearError, addDocument } = documentsSlice.actions
-export default documentsSlice.reducer
+export default createReducer(initialState, {
+  [addDocument.type]: addItem,
+  [clearError.type]: (state) => ({ ...state, error: null }),
+
+  [fetchDocuments.pending]: (state) => ({ ...state, loading: true, error: null }),
+  [fetchDocuments.fulfilled]: (state, action) => ({ ...state, loading: false, loaded: true, items: action.payload }),
+  [fetchDocuments.rejected]: (state, action) => ({ ...state, loading: false, error: action.payload }),
+
+  [createDocument.fulfilled]: addItem,
+  [createDocument.rejected]: setError,
+
+  [updateDocument.fulfilled]: (state, action) => ({ ...state, items: replaceById(state.items, action.payload) }),
+  [updateDocument.rejected]: setError,
+
+  [deleteDocument.fulfilled]: (state, action) => ({ ...state, items: removeById(state.items, action.payload) }),
+  [deleteDocument.rejected]: setError,
+})

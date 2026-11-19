@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { useAppDispatch, useAppState } from '../../../state/AppStateProvider'
 import { Plus, Search, CreditCard, User, Home, DollarSign, Edit, Trash2, RefreshCw, Calendar, ChevronUp, ChevronDown, Download, Mail } from 'lucide-react'
-import { setSearchTerm, setEditingItem, setShowForm } from '../../../store/slices/uiSlice'
+import { setSearchTerm, setEditingItem, setShowForm } from '../../../state/ui'
 import Pagination from '../../Common/Pagination'
 import TableRowSkeleton from '../../Common/TableRowSkeleton'
 import Tooltip from '../../Common/Tooltip'
@@ -26,9 +26,9 @@ const PaymentsTable = ({
     onPageChange,
     onSort
 }) => {
-    const dispatch = useDispatch()
-    const searchTerm = useSelector(state => state.ui.searchTerm)
-    const { sortBy, sortOrder } = useSelector(state => state.payments)
+    const dispatch = useAppDispatch()
+    const searchTerm = useAppState('ui').searchTerm
+    const { sortBy, sortOrder } = useAppState('payments')
     const [detailPayment, setDetailPayment] = useState(null)
 
     const formatRentMonth = (dateString) => {

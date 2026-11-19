@@ -4,15 +4,15 @@ import { CITIES_BY_PROVINCE } from '../../constants/cities'
 import { isValidCanadianPostalCode } from '../../utils/validation'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../contexts/AuthContext'
-import { useDispatch, useSelector } from 'react-redux'
-import { showSuccessMessage, showErrorMessage, showPricingModal, showConfirmMessage, hideMessageModal } from '../../store/slices/uiSlice'
-import { cancelSubscription } from '../../store/slices/subscriptionSlice'
+import { useAppDispatch, useAppState } from '../../state/AppStateProvider'
+import { showSuccessMessage, showErrorMessage, showPricingModal, showConfirmMessage, hideMessageModal } from '../../state/ui'
+import { cancelSubscription } from '../../state/subscription'
 import Button from '../Common/Button'
 
 const SettingsView = ({ onUpdateProfile }) => {
     const { user } = useAuth()
-    const dispatch = useDispatch()
-    const subscription = useSelector(state => state.subscription)
+    const dispatch = useAppDispatch()
+    const subscription = useAppState('subscription')
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
     const [landlord, setLandlord] = useState({

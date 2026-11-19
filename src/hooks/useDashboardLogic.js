@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { useAppDispatch, useAppState } from '../state/AppStateProvider'
 import { format } from 'date-fns'
 import { useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -16,25 +16,25 @@ import {
     useExpenses,
     useApplications,
     useUI
-} from './useRedux'
+} from './useDomainState'
 import {
     fetchProperties,
     createProperty,
     updateProperty,
     deleteProperty,
-} from '../store/slices/propertiesSlice'
+} from '../state/properties'
 import {
     fetchTenants,
     createTenant,
     updateTenant,
     deleteTenant,
-} from '../store/slices/tenantsSlice'
+} from '../state/tenants'
 import {
     fetchLeases,
     createLease,
     updateLease,
     deleteLease,
-} from '../store/slices/leasesSlice'
+} from '../state/leases'
 import {
     fetchPayments,
     createPayment,
@@ -42,26 +42,26 @@ import {
     deletePayment,
     markPaymentAsPaid,
     setSorting
-} from '../store/slices/paymentsSlice'
+} from '../state/payments'
 import {
     fetchMaintenanceRequests,
     createMaintenanceRequest,
     updateMaintenanceRequest,
     deleteMaintenanceRequest,
     updateMaintenanceStatus,
-} from '../store/slices/maintenanceSlice'
+} from '../state/maintenance'
 import {
     fetchDocuments,
     createDocument,
     updateDocument,
     deleteDocument,
-} from '../store/slices/documentsSlice'
-import { fetchExpenses } from '../store/slices/expensesSlice'
+} from '../state/documents'
+import { fetchExpenses } from '../state/expenses'
 import {
     fetchApplications,
     updateApplicationStatus,
     deleteApplication
-} from '../store/slices/applicationsSlice'
+} from '../state/applications'
 import {
     setActiveTab,
     setShowForm,
@@ -73,15 +73,15 @@ import {
     setMessageModalLoading,
     showPricingModal,
     hidePricingModal
-} from '../store/slices/uiSlice'
-import { fetchSubscription } from '../store/slices/subscriptionSlice'
+} from '../state/ui'
+import { fetchSubscription } from '../state/subscription'
 import { useLeaseFinalization } from './useLeaseFinalization'
 import { getLeaseTemplateByProvince } from '../utils/templateMatcher'
 import { generateLeasePdfBytes } from '../utils/pdfGenerator'
 
 export const useDashboardLogic = () => {
     const { user } = useAuth()
-    const dispatch = useDispatch()
+    const dispatch = useAppDispatch()
 
     const properties = useProperties()
     const tenants = useTenants()
@@ -109,11 +109,11 @@ export const useDashboardLogic = () => {
     const [previewDocument, setPreviewDocument] = useState(null)
     const [currentTemplateUrl, setCurrentTemplateUrl] = useState('/standard-lease.pdf')
 
-    // Pricing Modal State (Redux)
-    const pricingModal = useSelector(state => state.ui.pricingModal)
+    // Pricing Modal State (app state)
+    const pricingModal = useAppState('ui').pricingModal
 
     const [searchParams, setSearchParams] = useSearchParams()
-    const subscription = useSelector(state => state.subscription)
+    const subscription = useAppState('subscription')
 
     const getLimitStatus = useCallback((type, currentCount, isEditing = false) => {
         const limits = subscription.limits[subscription.plan] || subscription.limits.free
@@ -579,8 +579,8 @@ export const useDashboardLogic = () => {
             }
         }
 
-        // Merge in the latest custom_lease_data from the Redux store so saved PDF edits are preserved.
-        // The Redux store is updated after updateLease completes; ui.editingItem may be stale.
+        // Merge in the latest custom_lease_data from app state so saved PDF edits are preserved.
+        // App state is updated after updateLease completes; ui.editingItem may be stale.
         const freshLease = data.id ? leases.items.find(l => l.id === data.id) : null;
         const mergedData = freshLease
             ? { ...data, custom_lease_data: freshLease.custom_lease_data }

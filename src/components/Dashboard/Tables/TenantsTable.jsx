@@ -1,8 +1,8 @@
 import React, { useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { useAppDispatch, useAppState } from '../../../state/AppStateProvider'
 import { Plus, Search, User, Edit, Trash2, Users, RefreshCw, Lock, Archive, ShieldCheck } from 'lucide-react'
-import { setSearchTerm, setEditingItem, setShowForm, showSuccessMessage } from '../../../store/slices/uiSlice'
-import { updateTenant } from '../../../store/slices/tenantsSlice'
+import { setSearchTerm, setEditingItem, setShowForm, showSuccessMessage } from '../../../state/ui'
+import { updateTenant } from '../../../state/tenants'
 import NotificationDropdown from '../../Common/NotificationDropdown'
 import Tooltip from '../../Common/Tooltip'
 import TableRowSkeleton from '../../Common/TableRowSkeleton'
@@ -23,12 +23,12 @@ const TenantsTable = ({
     onRefresh,
     isReadOnly
 }) => {
-    const dispatch = useDispatch()
-    const searchTerm = useSelector(state => state.ui.searchTerm)
+    const dispatch = useAppDispatch()
+    const searchTerm = useAppState('ui').searchTerm
     const [complianceTenant, setComplianceTenant] = useState(null)
     const [detailTenant, setDetailTenant] = useState(null)
     const [activeTab, setActiveTab] = useState('active')
-    const userId = useSelector(state => state.auth.user?.id)
+    const userId = useAppState('auth').user?.id
 
     // Filter Logic
     const activeTenants = tenants.filter(t => t.status === 'active' || !t.status) // Default to active if null

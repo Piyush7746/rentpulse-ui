@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { fetchRentalHistoryRequests, fetchRentalHistoryLimit, deleteRentalHistoryRequest } from '../../store/slices/rentalHistorySlice';
-import { showConfirmMessage, hideMessageModal, showSuccessMessage, showErrorMessage, showPricingModal } from '../../store/slices/uiSlice';
+import { useAppDispatch, useAppState } from '../../state/AppStateProvider'
+import { fetchRentalHistoryRequests, fetchRentalHistoryLimit, deleteRentalHistoryRequest } from '../../state/rentalHistory';
+import { showConfirmMessage, hideMessageModal, showSuccessMessage, showErrorMessage, showPricingModal } from '../../state/ui';
 import RentalHistoryRequestModal from './RentalHistoryRequestModal';
 import RentalHistoryRecordCard from './RentalHistoryRecordCard';
 import { Plus, Search, Filter, Trash2, Clock, CheckCircle, Shield, AlertCircle, RefreshCw } from 'lucide-react';
@@ -11,8 +11,8 @@ import Tooltip from '../Common/Tooltip';
 import Pagination from '../Common/Pagination';
 
 const RentalHistoryView = () => {
-    const dispatch = useDispatch();
-    const { requests, requestsLoading, limitInfo } = useSelector(state => state.rentalHistory);
+    const dispatch = useAppDispatch();
+    const { requests, requestsLoading, limitInfo } = useAppState('rentalHistory');
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [activeTab, setActiveTab] = useState('requests'); // 'requests' or 'records'
     const [searchTerm, setSearchTerm] = useState('');

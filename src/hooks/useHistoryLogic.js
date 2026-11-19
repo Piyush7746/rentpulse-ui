@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react'
-import { useDispatch } from 'react-redux'
+import { useAppDispatch } from '../state/AppStateProvider'
 import { useAuth } from '../contexts/AuthContext'
-import { useHistory, useProperties, useTenants } from './useRedux'
-import { fetchPropertyHistory, fetchTenantHistory } from '../store/slices/historySlice'
+import { useHistory, useProperties, useTenants } from './useDomainState'
+import { fetchPropertyHistory, fetchTenantHistory } from '../state/history'
 
 export const useHistoryLogic = () => {
     const { user } = useAuth()
-    const dispatch = useDispatch()
+    const dispatch = useAppDispatch()
     const history = useHistory()
     const properties = useProperties()
     const tenants = useTenants()

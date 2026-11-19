@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { useAppDispatch } from '../state/AppStateProvider'
 import { useSearchParams } from 'react-router-dom'
 import { format } from 'date-fns'
 import { AlertCircle } from 'lucide-react'
@@ -14,9 +14,9 @@ import {
   showSuccessMessage,
   hideMessageModal,
   hidePricingModal,
-} from '../store/slices/uiSlice'
-import { fetchSubscription } from '../store/slices/subscriptionSlice'
-import { fetchProperties } from '../store/slices/propertiesSlice'
+} from '../state/ui'
+import { fetchSubscription } from '../state/subscription'
+import { fetchProperties } from '../state/properties'
 
 import DashboardLayout from '../components/Layout/DashboardLayout'
 import PropertyForm from '../components/Properties/PropertyForm'
@@ -46,7 +46,7 @@ import {
   fetchApplications,
   updateApplicationStatus,
   deleteApplication
-} from '../store/slices/applicationsSlice'
+} from '../state/applications'
 
 import DashboardOverview from '../components/Dashboard/Sections/DashboardOverview'
 import PropertiesSection from '../components/Dashboard/Sections/PropertiesSection'
@@ -60,7 +60,7 @@ import ExpensesView from '../components/Reports/ExpensesView'
 import RentalHistoryView from '../components/RentalHistory/RentalHistoryView'
 
 const Dashboard = () => {
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
   const logic = useDashboardLogic()
   const [searchParams, setSearchParams] = useSearchParams()
 

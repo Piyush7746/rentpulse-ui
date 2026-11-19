@@ -1,25 +1,25 @@
 import { useState } from 'react'
-import { useDispatch } from 'react-redux'
+import { useAppDispatch } from '../state/AppStateProvider'
 import { supabase } from '../lib/supabase'
-import { updateLease, createLease, fetchLeases } from '../store/slices/leasesSlice'
+import { updateLease, createLease, fetchLeases } from '../state/leases'
 import {
     createDocument,
     updateDocument,
     fetchDocuments,
     deleteDocument
-} from '../store/slices/documentsSlice'
-import { createTenant, deleteTenant } from '../store/slices/tenantsSlice'
-import { updateApplicationStatus } from '../store/slices/applicationsSlice'
+} from '../state/documents'
+import { createTenant, deleteTenant } from '../state/tenants'
+import { updateApplicationStatus } from '../state/applications'
 import {
     setShowForm,
     setEditingItem,
     showSuccessMessage,
     showErrorMessage
-} from '../store/slices/uiSlice'
+} from '../state/ui'
 import { generateLeasePdfBytes } from '../utils/pdfGenerator'
 
 export const useLeaseFinalization = (user, ui, documents, fetchLeasesAction, fetchDocumentsAction) => {
-    const dispatch = useDispatch()
+    const dispatch = useAppDispatch()
     const [isFinalizingLease, setIsFinalizingLease] = useState(false)
 
     const handleFinalizeLease = async (pdfBytes, editedData, pendingLeaseData, setIsReviewingLease) => {

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
-import { useDispatch } from 'react-redux'
-import { submitPublicApplication } from '../store/slices/applicationsSlice'
+import { useAppDispatch } from '../state/AppStateProvider'
+import { submitPublicApplication } from '../state/applications'
 import {
     CheckCircle, AlertCircle, Home, Loader2, Send,
     Bed, Bath, DollarSign, User, Phone, Mail,
@@ -34,7 +34,7 @@ const SectionHeader = ({ icon: Icon, title, subtitle }) => (
 )
 
 const PublicApplication = () => {
-    const dispatch = useDispatch()
+    const dispatch = useAppDispatch()
     const [searchParams] = useSearchParams()
     const landlordId = searchParams.get('ref')
     const propertyId = searchParams.get('property')

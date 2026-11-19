@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { Send, User, Calendar, Loader2, RefreshCw, ChevronRight, Home, ListOrdered, GripVertical, X, Trash2, MessageSquare, Save, ChevronDown, ChevronUp, AlertTriangle, Zap, DollarSign, Bell, BellOff, Check } from 'lucide-react';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { API_URL } from '../../config/api';
-import { showSuccessMessage, showErrorMessage } from '../../store/slices/uiSlice';
+import { showSuccessMessage, showErrorMessage } from '../../state/ui';
 import { fetchWithAuth } from '../../backend/apiUtils';
 import { format, parseISO, addDays, isAfter, parseISO as parse } from 'date-fns';
 import { useAuth } from '../../contexts/AuthContext';
@@ -26,6 +26,7 @@ const RemindersView = ({ properties, leases, tenants, isReadOnly, dispatch }) =>
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
     const [selectedTenantId, setSelectedTenantId] = useState('');
     const [customMessage, setCustomMessage] = useState('');
+    const [manualChannel, setManualChannel] = useState('email');
     const [isSending, setIsSending] = useState(false);
     const [isSendingTest, setIsSendingTest] = useState(null);
     const [isTriggeringCron, setIsTriggeringCron] = useState(null);
@@ -433,30 +434,34 @@ const RemindersView = ({ properties, leases, tenants, isReadOnly, dispatch }) =>
         }
     };
 
-    // Manual Email
+    // Manual Email / SMS
     const handleSendManual = async (e) => {
         e.preventDefault();
         if (isReadOnly || !selectedTenantId || !customMessage) return;
         const tenant = propertyActiveTenants.find(t => t.id === selectedTenantId);
-        if (!tenant?.email) {
-            dispatch(showErrorMessage('Selected tenant has no email address.'));
+        const isSms = manualChannel === 'sms';
+        if (isSms ? !tenant?.phone : !tenant?.email) {
+            dispatch(showErrorMessage(`Selected tenant has no ${isSms ? 'phone number' : 'email address'}.`));
             return;
         }
+        const label = isSms ? 'Text message' : 'Email';
         try {
             setIsSending(true);
             const res = await fetchWithAuth(`${API_URL}/reminders/send`, {
                 method: 'POST',
-                body: JSON.stringify({ to: tenant.email, message: customMessage, subject: 'House Reminder 🔔' })
+                body: JSON.stringify(isSms
+                    ? { tenantId: tenant.id, channel: 'sms', message: customMessage }
+                    : { tenantId: tenant.id, channel: 'email', message: customMessage, subject: 'House Reminder 🔔' })
             });
             const data = await res.json();
             if (data.success) {
-                dispatch(showSuccessMessage(`Email sent to ${tenant.name}!`));
+                dispatch(showSuccessMessage(`${label} sent to ${tenant.name}!`));
                 setCustomMessage('');
             } else {
-                dispatch(showErrorMessage(data.error || 'Failed to send email'));
+                dispatch(showErrorMessage(data.error || `Failed to send ${label.toLowerCase()}`));
             }
         } catch (error) {
-            dispatch(showErrorMessage('Error sending email'));
+            dispatch(showErrorMessage(`Error sending ${label.toLowerCase()}`));
         } finally {
             setIsSending(false);
         }
@@ -1022,10 +1027,28 @@ const RemindersView = ({ properties, leases, tenants, isReadOnly, dispatch }) =>
                     <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 h-fit">
                         <div className="flex items-center gap-2 mb-4">
                             <Send className="h-5 w-5 text-green-500" />
-                            <h2 className="text-base font-semibold text-slate-800">Send Manual Email</h2>
+                            <h2 className="text-base font-semibold text-slate-800">Send Manual Message</h2>
                         </div>
 
                         <form onSubmit={handleSendManual} className="space-y-4">
+                            <div>
+                                <span className="block text-xs font-medium text-slate-600 mb-1.5">Send as</span>
+                                <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl" role="radiogroup" aria-label="Send as">
+                                    {[{ id: 'email', label: 'Email' }, { id: 'sms', label: 'SMS' }].map(option => (
+                                        <button
+                                            key={option.id}
+                                            type="button"
+                                            role="radio"
+                                            aria-checked={manualChannel === option.id}
+                                            onClick={() => setManualChannel(option.id)}
+                                            disabled={isReadOnly}
+                                            className={`py-1.5 text-sm font-medium rounded-lg transition-all ${manualChannel === option.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                                        >
+                                            {option.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
                             <div>
                                 <label className="block text-xs font-medium text-slate-600 mb-1.5">Select Tenant</label>
                                 <select
@@ -1036,7 +1059,11 @@ const RemindersView = ({ properties, leases, tenants, isReadOnly, dispatch }) =>
                                 >
                                     <option value="">-- Choose a tenant --</option>
                                     {propertyActiveTenants.map(t => (
-                                        <option key={t.id} value={t.id}>{t.name} {t.email ? `(${t.email})` : '(No Email)'}</option>
+                                        <option key={t.id} value={t.id}>
+                                            {t.name} {manualChannel === 'sms'
+                                                ? (t.phone ? `(${t.phone})` : '(No Phone)')
+                                                : (t.email ? `(${t.email})` : '(No Email)')}
+                                        </option>
                                     ))}
                                 </select>
                             </div>
@@ -1049,8 +1076,14 @@ const RemindersView = ({ properties, leases, tenants, isReadOnly, dispatch }) =>
                                     placeholder="Type your message..."
                                     value={customMessage}
                                     onChange={(e) => setCustomMessage(e.target.value)}
+                                    maxLength={manualChannel === 'sms' ? 1600 : undefined}
                                     disabled={isReadOnly}
                                 />
+                                {manualChannel === 'sms' && (
+                                    <p className="mt-1 text-xs text-slate-400">
+                                        {customMessage.length}/1600 · about {Math.max(1, Math.ceil(customMessage.length / 153))} SMS segment{Math.ceil(customMessage.length / 153) > 1 ? 's' : ''}
+                                    </p>
+                                )}
                             </div>
 
                             <button
@@ -1058,7 +1091,7 @@ const RemindersView = ({ properties, leases, tenants, isReadOnly, dispatch }) =>
                                 disabled={isReadOnly || isSending || !selectedTenantId || !customMessage}
                                 className="w-full flex items-center justify-center gap-2 py-2.5 bg-green-600 text-white text-sm font-medium rounded-xl hover:bg-green-700 disabled:opacity-50 transition-all"
                             >
-                                {isSending ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending...</> : <><Send className="h-4 w-4" /> Send Email</>}
+                                {isSending ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending...</> : <><Send className="h-4 w-4" /> {manualChannel === 'sms' ? 'Send SMS' : 'Send Email'}</>}
                             </button>
                         </form>
                     </div>

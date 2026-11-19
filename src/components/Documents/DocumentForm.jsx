@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Save, Upload } from 'lucide-react'
 import { useDropzone } from 'react-dropzone'
-import { showErrorMessage } from '../../store/slices/uiSlice'
+import { showErrorMessage } from '../../state/ui'
 import { FILE_UPLOAD, DOCUMENT_TYPE, DOCUMENT_TYPE_LABELS, DOCUMENT_CATEGORIES, DOCUMENT_CATEGORY_LABELS } from '../../constants'
 import Modal from '../Common/Modal'
 import Button from '../Common/Button'

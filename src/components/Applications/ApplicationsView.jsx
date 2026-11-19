@@ -1,8 +1,8 @@
 import React, { useState, useMemo } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { useAppDispatch, useAppState } from '../../state/AppStateProvider'
 import { Users, Clock, CheckCircle, Copy, Check, RefreshCw, Search, Mail, LayoutList, Columns } from 'lucide-react'
-import { setSearchTerm } from '../../store/slices/uiSlice'
-import { useProperties } from '../../hooks/useRedux'
+import { setSearchTerm } from '../../state/ui'
+import { useProperties } from '../../hooks/useDomainState'
 import ApplicationsTable from './ApplicationsTable'
 import InviteModal from './InviteModal'
 import Button from '../Common/Button'
@@ -30,8 +30,8 @@ const STATUS_COLORS = {
 };
 
 const ApplicationsView = ({ user, applications, loading, onUpdateStatus, onDelete, onRefresh, isReadOnly }) => {
-    const dispatch = useDispatch()
-    const searchTerm = useSelector(state => state.ui.searchTerm)
+    const dispatch = useAppDispatch()
+    const searchTerm = useAppState('ui').searchTerm
     const properties = useProperties()
     const [copied, setCopied] = useState(false)
     const [isInviteOpen, setIsInviteOpen] = useState(false)

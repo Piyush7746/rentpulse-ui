@@ -1,9 +1,9 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import { propertiesService } from '../../backend/services/properties'
-import { createPropertyHistoryRecord } from './historySlice'
+import { createAction, createAsyncAction, createReducer, prependItem, replaceById, removeById } from './core'
+import { propertiesService } from '../backend/services/properties'
+import { createPropertyHistoryRecord } from './history'
 
-// Async thunks
-export const fetchProperties = createAsyncThunk(
+// Async actions
+export const fetchProperties = createAsyncAction(
   'properties/fetchProperties',
   async ({ userId, page = 1, limit = 20, searchTerm = '' }, { rejectWithValue }) => {
     try {
@@ -15,7 +15,7 @@ export const fetchProperties = createAsyncThunk(
   }
 )
 
-export const createProperty = createAsyncThunk(
+export const createProperty = createAsyncAction(
   'properties/createProperty',
   async ({ propertyData, userId }, { rejectWithValue, dispatch }) => {
     try {
@@ -45,7 +45,7 @@ export const createProperty = createAsyncThunk(
   }
 )
 
-export const updateProperty = createAsyncThunk(
+export const updateProperty = createAsyncAction(
   'properties/updateProperty',
   async ({ id, propertyData, userId }, { rejectWithValue, dispatch }) => {
     try {
@@ -80,7 +80,7 @@ export const updateProperty = createAsyncThunk(
   }
 )
 
-export const deleteProperty = createAsyncThunk(
+export const deleteProperty = createAsyncAction(
   'properties/deleteProperty',
   async ({ id, userId }, { rejectWithValue, dispatch }) => {
     try {
@@ -118,6 +118,9 @@ export const deleteProperty = createAsyncThunk(
   }
 )
 
+// Plain actions
+export const clearError = createAction('properties/clearError')
+
 const initialState = {
   items: [],
   totalCount: 0,
@@ -127,58 +130,28 @@ const initialState = {
   error: null,
 }
 
-const propertiesSlice = createSlice({
-  name: 'properties',
-  initialState,
-  reducers: {
-    clearError: (state) => {
-      state.error = null
-    },
-  },
-  extraReducers: (builder) => {
-    builder
-      // Fetch properties
-      .addCase(fetchProperties.pending, (state) => {
-        state.loading = true
-        state.error = null
-      })
-      .addCase(fetchProperties.fulfilled, (state, action) => {
-        state.loading = false
-        state.loaded = true
-        state.items = action.payload.items
-        state.totalCount = action.payload.count
-        state.currentPage = action.payload.page
-      })
-      .addCase(fetchProperties.rejected, (state, action) => {
-        state.loading = false
-        state.error = action.payload
-      })
-      // Create property
-      .addCase(createProperty.fulfilled, (state, action) => {
-        state.items.unshift(action.payload)
-      })
-      .addCase(createProperty.rejected, (state, action) => {
-        state.error = action.payload
-      })
-      // Update property
-      .addCase(updateProperty.fulfilled, (state, action) => {
-        const index = state.items.findIndex(item => item.id === action.payload.id)
-        if (index !== -1) {
-          state.items[index] = action.payload
-        }
-      })
-      .addCase(updateProperty.rejected, (state, action) => {
-        state.error = action.payload
-      })
-      // Delete property
-      .addCase(deleteProperty.fulfilled, (state, action) => {
-        state.items = state.items.filter(item => item.id !== action.payload)
-      })
-      .addCase(deleteProperty.rejected, (state, action) => {
-        state.error = action.payload
-      })
-  },
-})
+const setError = (state, action) => ({ ...state, error: action.payload })
 
-export const { clearError } = propertiesSlice.actions
-export default propertiesSlice.reducer
+export default createReducer(initialState, {
+  [clearError.type]: (state) => ({ ...state, error: null }),
+
+  [fetchProperties.pending]: (state) => ({ ...state, loading: true, error: null }),
+  [fetchProperties.fulfilled]: (state, action) => ({
+    ...state,
+    loading: false,
+    loaded: true,
+    items: action.payload.items,
+    totalCount: action.payload.count,
+    currentPage: action.payload.page,
+  }),
+  [fetchProperties.rejected]: (state, action) => ({ ...state, loading: false, error: action.payload }),
+
+  [createProperty.fulfilled]: (state, action) => ({ ...state, items: prependItem(state.items, action.payload) }),
+  [createProperty.rejected]: setError,
+
+  [updateProperty.fulfilled]: (state, action) => ({ ...state, items: replaceById(state.items, action.payload) }),
+  [updateProperty.rejected]: setError,
+
+  [deleteProperty.fulfilled]: (state, action) => ({ ...state, items: removeById(state.items, action.payload) }),
+  [deleteProperty.rejected]: setError,
+})

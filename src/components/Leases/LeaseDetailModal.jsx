@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useAppState } from '../../state/AppStateProvider'
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 import {
@@ -22,9 +22,9 @@ const LeaseDetailModal = ({
 }) => {
     const [copiedLink, setCopiedLink] = useState(false);
     const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
-    const reduxDocs = useSelector((state) => state.documents?.items || []);
-    const reduxProperties = useSelector((state) => state.properties?.items || []);
-    const reduxTenants = useSelector((state) => state.tenants?.items || []);
+    const storeDocs = useAppState('documents')?.items || [];
+    const storeProperties = useAppState('properties')?.items || [];
+    const storeTenants = useAppState('tenants')?.items || [];
     const { user } = useAuth();
 
     if (!lease) return null;
@@ -101,8 +101,8 @@ const LeaseDetailModal = ({
         console.error('Error parsing custom lease data:', e);
     }
 
-    // Resolve matching document from Redux or props
-    const allDocs = Array.isArray(propDocuments) && propDocuments.length > 0 ? propDocuments : reduxDocs;
+    // Resolve matching document from app state or props
+    const allDocs = Array.isArray(propDocuments) && propDocuments.length > 0 ? propDocuments : storeDocs;
     const matchingDoc = allDocs.find(
         doc => (doc.lease_id === lease.id || doc.metadata?.lease_id === lease.id) &&
             (doc.type === 'lease_agreement' || doc.type === 'lease')
@@ -120,8 +120,8 @@ const LeaseDetailModal = ({
         try {
             const targetPropId = lease.property_id || lease.property?.id || customData?.property?.id;
             const targetTenantId = lease.tenant_id || lease.tenant?.id || customData?.tenant?.id;
-            const fullProperty = reduxProperties.find(p => String(p.id) === String(targetPropId)) || lease.property || {};
-            const fullTenant = reduxTenants.find(t => String(t.id) === String(targetTenantId)) || lease.tenant || {};
+            const fullProperty = storeProperties.find(p => String(p.id) === String(targetPropId)) || lease.property || {};
+            const fullTenant = storeTenants.find(t => String(t.id) === String(targetTenantId)) || lease.tenant || {};
 
             const province = fullProperty?.province?.toUpperCase() || lease.property?.province?.toUpperCase() || customData?.property?.province?.toUpperCase() || lease.province?.toUpperCase() || 'NL';
             let templateUrl = '/standard-lease.pdf';

@@ -14,8 +14,8 @@ import PaymentModal from './Sections/PaymentModal'
 import PaymentsTab from './Tabs/PaymentsTab'
 import MaintenanceTab from './Tabs/MaintenanceTab'
 import RentalHistoryTab from './Tabs/RentalHistoryTab'
-import { hideMessageModal } from '../../store/slices/uiSlice'
-import { useSelector } from 'react-redux'
+import { hideMessageModal } from '../../state/ui'
+import { useAppState } from '../../state/AppStateProvider'
 
 const TenantPortalView = () => {
   const logic = useTenantPortalLogic()
@@ -46,7 +46,7 @@ const TenantPortalView = () => {
     handleDeleteRequest,
     handleCancelPayment
   } = logic
-  const messageModal = useSelector(state => state.ui.messageModal)
+  const messageModal = useAppState('ui').messageModal
   const dispatch = logic.dispatch
   const [showPaymentModal, setShowPaymentModal] = useState(false)
   const [activeTab, setActiveTab] = useState('dashboard')

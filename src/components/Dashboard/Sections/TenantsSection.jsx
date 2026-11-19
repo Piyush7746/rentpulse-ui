@@ -1,7 +1,7 @@
 import React from 'react'
 import TenantsTable from '../Tables/TenantsTable'
-import { showSuccessMessage } from '../../../store/slices/uiSlice'
-import { fetchTenants } from '../../../store/slices/tenantsSlice'
+import { showSuccessMessage } from '../../../state/ui'
+import { fetchTenants } from '../../../state/tenants'
 
 const TenantsSection = ({
     tenants,

@@ -1,7 +1,7 @@
 import React from 'react'
 import PropertiesTable from '../Tables/PropertiesTable'
-import { showSuccessMessage } from '../../../store/slices/uiSlice'
-import { fetchProperties, updateProperty } from '../../../store/slices/propertiesSlice'
+import { showSuccessMessage } from '../../../state/ui'
+import { fetchProperties, updateProperty } from '../../../state/properties'
 
 const PropertiesSection = ({
     properties,

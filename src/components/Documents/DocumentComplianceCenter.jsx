@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useAppDispatch } from '../../state/AppStateProvider'
 import {
     FileText,
     ShieldCheck,
@@ -28,7 +28,7 @@ import Tooltip from '../Common/Tooltip';
 import Button from '../Common/Button';
 import Modal from '../Common/Modal';
 import { documentsService } from '../../backend/services/documents';
-import { showSuccessMessage, showErrorMessage } from '../../store/slices/uiSlice';
+import { showSuccessMessage, showErrorMessage } from '../../state/ui';
 import {
     DOCUMENT_CATEGORIES,
     DOCUMENT_CATEGORY_LABELS,
@@ -51,7 +51,7 @@ const DocumentComplianceCenter = ({
     leases = [],
     maintenanceRequests = []
 }) => {
-    const dispatch = useDispatch();
+    const dispatch = useAppDispatch();
 
     // Primary Tab: 'directory' | 'dashboard' | 'rules' | 'requests'
     const [activeSection, setActiveSection] = useState('directory');

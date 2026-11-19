@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
-import { useDispatch } from 'react-redux'
+import { useAppDispatch } from '../../state/AppStateProvider'
 import { useNavigate, Link, useLocation } from 'react-router-dom'
-import { clearAuth } from '../../store/slices/authSlice'
+import { clearAuth } from '../../state/auth'
 import { useAuth } from '../../contexts/AuthContext'
 import { Mail, Lock, Eye, EyeOff, Home, Building, User, Key, Clock, ArrowLeft, AlertTriangle, Shield } from 'lucide-react'
 import { z } from 'zod'
@@ -31,7 +31,7 @@ const AuthForm = () => {
   const captchaRef = React.useRef(null)
 
   const { signIn, signUp, verifyOtp, resetPassword, updatePassword } = useAuth()
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const location = useLocation()
 

@@ -1,9 +1,9 @@
 import React from 'react'
 import { AlertCircle, Archive, RefreshCw } from 'lucide-react'
 import LeasesTable from '../Tables/LeasesTable'
-import { showSuccessMessage } from '../../../store/slices/uiSlice'
-import { fetchLeases, updateLease } from '../../../store/slices/leasesSlice'
-import { fetchDocuments } from '../../../store/slices/documentsSlice'
+import { showSuccessMessage } from '../../../state/ui'
+import { fetchLeases, updateLease } from '../../../state/leases'
+import { fetchDocuments } from '../../../state/documents'
 
 const LeasesSection = ({
     leases,

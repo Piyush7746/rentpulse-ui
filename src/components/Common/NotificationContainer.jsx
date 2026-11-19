@@ -1,15 +1,15 @@
 import React, { useEffect } from 'react'
-import { useSelector, useDispatch } from 'react-redux'
+import { useAppDispatch, useAppState } from '../../state/AppStateProvider'
 import Toast from './Toast'
-import { removeToast, showNotification, showInfoMessage } from '../../store/slices/uiSlice'
-import { addMaintenanceRequest, updateMaintenanceRequestItem } from '../../store/slices/maintenanceSlice'
-import { addPaymentItem } from '../../store/slices/paymentsSlice'
+import { removeToast, showNotification, showInfoMessage } from '../../state/ui'
+import { addMaintenanceRequest, updateMaintenanceRequestItem } from '../../state/maintenance'
+import { addPaymentItem } from '../../state/payments'
 import { useSocket } from '../../contexts/SocketContext'
 import { useAuth } from '../../contexts/AuthContext'
 
 const NotificationContainer = () => {
-    const dispatch = useDispatch()
-    const toasts = useSelector(state => state.ui.toasts)
+    const dispatch = useAppDispatch()
+    const toasts = useAppState('ui').toasts
     const socket = useSocket()
     const { user } = useAuth()
 

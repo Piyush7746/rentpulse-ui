@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
-import { useDispatch } from 'react-redux';
+import { useAppDispatch } from '../state/AppStateProvider'
+import { clearOrganizationData } from '../state/rootReducer';
 import { useAuth } from './AuthContext';
 import { organizationService } from '../backend/services/organizations';
 
@@ -15,7 +16,7 @@ export const useOrganization = () => {
 
 export const OrganizationProvider = ({ children }) => {
     const { user, loading: authLoading } = useAuth();
-    const dispatch = useDispatch();
+    const dispatch = useAppDispatch();
 
     const [organizations, setOrganizations] = useState([]);
     const [activeOrganization, setActiveOrganization] = useState(null);
@@ -113,7 +114,7 @@ export const OrganizationProvider = ({ children }) => {
 
     /**
      * Switch the active organization safely.
-     * Clears client Redux data for domain models to prevent showing stale data.
+     * Clears client app-state data for domain models to prevent showing stale data.
      */
     const switchOrganization = useCallback(async (orgId) => {
         if (!orgId || orgId === activeOrganization?.id) return;
@@ -127,8 +128,8 @@ export const OrganizationProvider = ({ children }) => {
         // 1. Persist new selection in localStorage
         localStorage.setItem('active_organization_id', targetOrg.id);
 
-        // 2. Clear Redux domain data to avoid briefly flashing old org's data
-        dispatch({ type: 'organization/clearOrganizationData' });
+        // 2. Clear domain data in app state to avoid briefly flashing old org's data
+        dispatch(clearOrganizationData());
 
         // 3. Set active organization state
         setActiveOrganization(targetOrg);
@@ -149,7 +150,7 @@ export const OrganizationProvider = ({ children }) => {
                 // Update organizations list and switch
                 setOrganizations(prev => [...prev, newOrg]);
                 localStorage.setItem('active_organization_id', newOrg.id);
-                dispatch({ type: 'organization/clearOrganizationData' });
+                dispatch(clearOrganizationData());
                 setActiveOrganization(newOrg);
             }
             return { data: newOrg };

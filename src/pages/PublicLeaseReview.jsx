@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { useDispatch } from 'react-redux'
+import { useAppDispatch } from '../state/AppStateProvider'
 import { FileText, Check, AlertCircle, Loader2, X, Edit2 } from 'lucide-react'
-import { fetchPublicLeaseById, finalizePublicTenantSigning } from '../store/slices/leasesSlice'
+import { fetchPublicLeaseById, finalizePublicTenantSigning } from '../state/leases'
 import { generateLeasePdfBytes } from '../utils/pdfGenerator'
 import SignaturePad from '../components/Common/SignaturePad'
 import Button from '../components/Common/Button'
@@ -10,7 +10,7 @@ import { getProvinceName } from '../utils/templateMatcher'
 
 const PublicLeaseReview = () => {
     const { leaseId } = useParams()
-    const dispatch = useDispatch()
+    const dispatch = useAppDispatch()
     const navigate = useNavigate()
 
     const [lease, setLease] = useState(null)

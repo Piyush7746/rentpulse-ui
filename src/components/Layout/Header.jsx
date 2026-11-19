@@ -1,17 +1,17 @@
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useDispatch, useSelector } from 'react-redux'
+import { useAppDispatch, useAppState } from '../../state/AppStateProvider'
 import { useAuth } from '../../contexts/AuthContext'
 import { useAdmin } from '../../contexts/AdminContext'
 import { Home, LogOut, User, Menu, Shield } from 'lucide-react'
-import { showPricingModal, setActiveTab } from '../../store/slices/uiSlice'
+import { showPricingModal, setActiveTab } from '../../state/ui'
 import OrganizationSwitcher from '../Common/OrganizationSwitcher'
 
 const Header = () => {
   const { user, signOut } = useAuth()
   const { isAdmin } = useAdmin()
-  const dispatch = useDispatch()
-  const subscription = useSelector((state) => state.subscription)
+  const dispatch = useAppDispatch()
+  const subscription = useAppState('subscription')
   const navigate = useNavigate()
 
   const handleSignOut = async () => {

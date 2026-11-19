@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { X, ShieldAlert, Users, Plus, Trash2 } from 'lucide-react';
-import { useDispatch, useSelector } from 'react-redux';
-import { createRentalHistoryRequest } from '../../store/slices/rentalHistorySlice';
-import { showSuccessMessage, showErrorMessage } from '../../store/slices/uiSlice';
+import { useAppDispatch, useAppState } from '../../state/AppStateProvider'
+import { createRentalHistoryRequest } from '../../state/rentalHistory';
+import { showSuccessMessage, showErrorMessage } from '../../state/ui';
 
 const RentalHistoryRequestModal = ({ isOpen, onClose }) => {
-    const dispatch = useDispatch();
+    const dispatch = useAppDispatch();
     const [loading, setLoading] = useState(false);
     
     // Form state
@@ -13,7 +13,7 @@ const RentalHistoryRequestModal = ({ isOpen, onClose }) => {
     const [tenantName, setTenantName] = useState('');
     
     // Auth context for landlord name/email
-    const user = useSelector(state => state.auth.user);
+    const user = useAppState('auth').user;
 
     if (!isOpen) return null;
 

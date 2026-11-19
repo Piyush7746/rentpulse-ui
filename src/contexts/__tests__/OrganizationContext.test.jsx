@@ -1,8 +1,7 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, act, waitFor } from '@testing-library/react';
-import { Provider } from 'react-redux';
-import { configureStore } from '@reduxjs/toolkit';
+import { AppStateProvider, useAppStore } from '../../state/AppStateProvider';
 import { OrganizationProvider, useOrganization } from '../OrganizationContext';
 import { organizationService } from '../../backend/services/organizations';
 
@@ -34,25 +33,31 @@ const TestConsumer = () => {
     );
 };
 
-const createTestStore = () => {
-    return configureStore({
-        reducer: (state = { domainData: 'old-data' }, action) => {
-            if (action.type === 'organization/clearOrganizationData') {
-                return { domainData: 'cleared' };
-            }
-            return state;
-        }
-    });
+// Domain data that an organization switch must clear, and UI state it must keep.
+const preloadedState = {
+    properties: { items: [{ id: 'prop-1', title: 'Old org property' }], loaded: true },
+    ui: { searchTerm: 'kept' },
 };
 
-describe('OrganizationContext', () => {
-    let store;
+let store;
+const CaptureStore = () => {
+    store = useAppStore();
+    return null;
+};
 
+const Providers = ({ children }) => (
+    <AppStateProvider initialState={preloadedState}>
+        <CaptureStore />
+        {children}
+    </AppStateProvider>
+);
+
+describe('OrganizationContext', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         localStorage.clear();
         currentAuth = { user: mockUser, loading: false };
-        store = createTestStore();
+        store = null;
     });
 
     afterEach(() => {
@@ -66,11 +71,11 @@ describe('OrganizationContext', () => {
         vi.spyOn(organizationService, 'getOrganizations').mockResolvedValue({ data: mockOrgs });
 
         render(
-            <Provider store={store}>
+            <Providers>
                 <OrganizationProvider>
                     <TestConsumer />
                 </OrganizationProvider>
-            </Provider>
+            </Providers>
         );
 
         await waitFor(() => {
@@ -92,11 +97,11 @@ describe('OrganizationContext', () => {
         vi.spyOn(organizationService, 'getOrganizations').mockResolvedValue({ data: mockOrgs });
 
         render(
-            <Provider store={store}>
+            <Providers>
                 <OrganizationProvider>
                     <TestConsumer />
                 </OrganizationProvider>
-            </Provider>
+            </Providers>
         );
 
         await waitFor(() => {
@@ -117,11 +122,11 @@ describe('OrganizationContext', () => {
         vi.spyOn(organizationService, 'getOrganizations').mockResolvedValue({ data: mockOrgs });
 
         render(
-            <Provider store={store}>
+            <Providers>
                 <OrganizationProvider>
                     <TestConsumer />
                 </OrganizationProvider>
-            </Provider>
+            </Providers>
         );
 
         await waitFor(() => {
@@ -131,7 +136,7 @@ describe('OrganizationContext', () => {
         expect(localStorage.getItem('active_organization_id')).toBe('org-1');
     });
 
-    it('allows switching organization, persists in localStorage, and clears Redux domain data', async () => {
+    it('allows switching organization, persists in localStorage, and clears org-scoped app state', async () => {
         const mockOrgs = [
             { id: 'org-1', name: 'Acme Rentals', role: 'owner' },
             { id: 'org-2', name: 'Sunset PM', role: 'property_manager' }
@@ -139,11 +144,11 @@ describe('OrganizationContext', () => {
         vi.spyOn(organizationService, 'getOrganizations').mockResolvedValue({ data: mockOrgs });
 
         render(
-            <Provider store={store}>
+            <Providers>
                 <OrganizationProvider>
                     <TestConsumer />
                 </OrganizationProvider>
-            </Provider>
+            </Providers>
         );
 
         await waitFor(() => {
@@ -162,7 +167,9 @@ describe('OrganizationContext', () => {
         expect(screen.getByTestId('active-name').textContent).toBe('Sunset PM');
         expect(screen.getByTestId('active-role').textContent).toBe('property_manager');
         expect(localStorage.getItem('active_organization_id')).toBe('org-2');
-        expect(store.getState().domainData).toBe('cleared');
+        expect(store.getState().properties.items).toEqual([]);
+        expect(store.getState().properties.loaded).toBe(false);
+        expect(store.getState().ui.searchTerm).toBe('kept');
     });
 
     it('clears active organization and localStorage on logout', async () => {
@@ -170,11 +177,11 @@ describe('OrganizationContext', () => {
         currentAuth = { user: null, loading: false };
 
         render(
-            <Provider store={store}>
+            <Providers>
                 <OrganizationProvider>
                     <TestConsumer />
                 </OrganizationProvider>
-            </Provider>
+            </Providers>
         );
 
         await waitFor(() => {

@@ -33,7 +33,7 @@ const mockProperties = {
 }
 
 // Mock hooks
-vi.mock('../../../hooks/useRedux', () => ({
+vi.mock('../../../hooks/useDomainState', () => ({
     useExpenses: () => mockExpenses,
     useProperties: () => mockProperties
 }))

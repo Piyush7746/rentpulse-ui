@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { useAppDispatch, useAppState } from '../../../state/AppStateProvider'
 import {
     Plus,
     Search,
@@ -20,7 +20,7 @@ import {
     setShowForm,
     showErrorMessage,
     showSuccessMessage
-} from '../../../store/slices/uiSlice'
+} from '../../../state/ui'
 import TableRowSkeleton from '../../Common/TableRowSkeleton'
 import Tooltip from '../../Common/Tooltip'
 import SegmentedToggle from '../../Common/SegmentedToggle'
@@ -42,8 +42,8 @@ const LeasesTable = ({
     onAdd,
     isReadOnly
 }) => {
-    const searchTerm = useSelector(state => state.ui.searchTerm)
-    const dispatch = useDispatch()
+    const searchTerm = useAppState('ui').searchTerm
+    const dispatch = useAppDispatch()
     const [activeTab, setActiveTab] = useState('active')
     const [detailLease, setDetailLease] = useState(null)
 

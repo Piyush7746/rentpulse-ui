@@ -1,9 +1,9 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import { supabase } from '../../lib/supabase'
-import { API_URL } from '../../config/api'
+import { createAsyncAction, createReducer } from './core'
+import { supabase } from '../lib/supabase'
+import { API_URL } from '../config/api'
 
 // Fetch user subscription
-export const fetchSubscription = createAsyncThunk(
+export const fetchSubscription = createAsyncAction(
     'subscription/fetchSubscription',
     async (params, { rejectWithValue }) => {
         try {
@@ -33,7 +33,7 @@ export const fetchSubscription = createAsyncThunk(
     }
 )
 
-export const createCheckoutSession = createAsyncThunk(
+export const createCheckoutSession = createAsyncAction(
     'subscription/createCheckoutSession',
     async ({ priceId, planId }, { rejectWithValue }) => {
         try {
@@ -81,7 +81,7 @@ export const createCheckoutSession = createAsyncThunk(
     }
 )
 
-export const cancelSubscription = createAsyncThunk(
+export const cancelSubscription = createAsyncAction(
     'subscription/cancel',
     async (_, { rejectWithValue }) => {
         try {
@@ -124,58 +124,36 @@ const initialState = {
     }
 }
 
-const subscriptionSlice = createSlice({
-    name: 'subscription',
-    initialState,
-    reducers: {},
-    extraReducers: (builder) => {
-        builder
-            .addCase(fetchSubscription.pending, (state) => {
-                state.loading = true
-            })
-            .addCase(fetchSubscription.fulfilled, (state, action) => {
-                state.loading = false
-                state.plan = action.payload.plan_id || 'free'
-                state.status = action.payload.status || 'active'
-                state.cancel_at_period_end = action.payload.cancel_at_period_end || false
-                state.current_period_end = action.payload.current_period_end || null
-                state.stripe_price_id = action.payload.stripe_price_id || null
-                state.stripe_interval = action.payload.stripe_interval || null
-                state.isReadOnly = action.payload.isReadOnly || false
-            })
-            .addCase(fetchSubscription.rejected, (state, action) => {
-                state.loading = false
-                state.error = action.payload
-            })
-            .addCase(createCheckoutSession.pending, (state) => {
-                state.loading = true
-                state.error = null
-            })
-            .addCase(createCheckoutSession.fulfilled, (state) => {
-                state.loading = false
-            })
-            .addCase(createCheckoutSession.rejected, (state, action) => {
-                state.loading = false
-                state.error = action.payload
-            })
-            // Cancel Subscription
-            .addCase(cancelSubscription.pending, (state) => {
-                state.loading = true
-                state.error = null
-            })
-            .addCase(cancelSubscription.fulfilled, (state, action) => {
-                state.loading = false
-                state.plan = action.payload.plan_id || state.plan
-                state.status = action.payload.status || state.status
-                state.cancel_at_period_end = action.payload.cancel_at_period_end === true
-                state.current_period_end = action.payload.current_period_end || null
-                state.isReadOnly = action.payload.isReadOnly || false
-            })
-            .addCase(cancelSubscription.rejected, (state, action) => {
-                state.loading = false
-                state.error = action.payload
-            })
-    }
-})
+const failed = (state, action) => ({ ...state, loading: false, error: action.payload })
 
-export default subscriptionSlice.reducer
+export default createReducer(initialState, {
+    [fetchSubscription.pending]: (state) => ({ ...state, loading: true }),
+    [fetchSubscription.fulfilled]: (state, action) => ({
+        ...state,
+        loading: false,
+        plan: action.payload.plan_id || 'free',
+        status: action.payload.status || 'active',
+        cancel_at_period_end: action.payload.cancel_at_period_end || false,
+        current_period_end: action.payload.current_period_end || null,
+        stripe_price_id: action.payload.stripe_price_id || null,
+        stripe_interval: action.payload.stripe_interval || null,
+        isReadOnly: action.payload.isReadOnly || false,
+    }),
+    [fetchSubscription.rejected]: failed,
+
+    [createCheckoutSession.pending]: (state) => ({ ...state, loading: true, error: null }),
+    [createCheckoutSession.fulfilled]: (state) => ({ ...state, loading: false }),
+    [createCheckoutSession.rejected]: failed,
+
+    [cancelSubscription.pending]: (state) => ({ ...state, loading: true, error: null }),
+    [cancelSubscription.fulfilled]: (state, action) => ({
+        ...state,
+        loading: false,
+        plan: action.payload.plan_id || state.plan,
+        status: action.payload.status || state.status,
+        cancel_at_period_end: action.payload.cancel_at_period_end === true,
+        current_period_end: action.payload.current_period_end || null,
+        isReadOnly: action.payload.isReadOnly || false,
+    }),
+    [cancelSubscription.rejected]: failed,
+})

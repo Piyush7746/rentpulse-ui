@@ -1,7 +1,7 @@
 import React from 'react'
 import MaintenanceTable from '../Tables/MaintenanceTable'
-import { showSuccessMessage } from '../../../store/slices/uiSlice'
-import { fetchMaintenanceRequests } from '../../../store/slices/maintenanceSlice'
+import { showSuccessMessage } from '../../../state/ui'
+import { fetchMaintenanceRequests } from '../../../state/maintenance'
 
 const MaintenanceSection = ({
     maintenanceRequests,

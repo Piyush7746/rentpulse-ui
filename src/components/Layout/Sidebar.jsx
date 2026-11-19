@@ -1,5 +1,5 @@
 import React from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useAppDispatch, useAppState } from '../../state/AppStateProvider'
 import {
     Home,
     Building,
@@ -24,15 +24,15 @@ import {
 import NotificationDropdown from '../Common/NotificationDropdown';
 import Tooltip from '../Common/Tooltip';
 import OrganizationSwitcher from '../Common/OrganizationSwitcher';
-import { setActiveTab, showPricingModal } from '../../store/slices/uiSlice';
+import { setActiveTab, showPricingModal } from '../../state/ui';
 import { useAuth } from '../../contexts/AuthContext';
 import { useAdmin } from '../../contexts/AdminContext';
 import { useNavigate } from 'react-router-dom';
 
 const Sidebar = ({ isOpen, onClose }) => {
-    const dispatch = useDispatch();
-    const activeTab = useSelector((state) => state.ui.activeTab);
-    const subscription = useSelector((state) => state.subscription);
+    const dispatch = useAppDispatch();
+    const activeTab = useAppState('ui').activeTab;
+    const subscription = useAppState('subscription');
     const { signOut, user } = useAuth();
     const { isAdmin } = useAdmin();
     const navigate = useNavigate();
