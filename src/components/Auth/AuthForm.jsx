@@ -12,9 +12,12 @@ const authSchema = z.object({
   password: z.string().min(6, 'Password must be at least 6 characters long')
 })
 
+// Public pages link to /auth?mode=signup&role=tenant to open the right form.
+const initialParams = () => new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '')
+
 const AuthForm = () => {
-  const [isLogin, setIsLogin] = useState(true)
-  const [userType, setUserType] = useState('landlord') // 'landlord' or 'tenant'
+  const [isLogin, setIsLogin] = useState(() => initialParams().get('mode') !== 'signup')
+  const [userType, setUserType] = useState(() => (initialParams().get('role') === 'tenant' ? 'tenant' : 'landlord')) // 'landlord' or 'tenant'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [fullName, setFullName] = useState('')

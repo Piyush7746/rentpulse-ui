@@ -7,6 +7,9 @@ import LandingPage from './pages/LandingPage'
 import AboutPage from './pages/AboutPage'
 import PropertiesPage from './pages/PropertiesPage'
 import ContactPage from './pages/ContactPage'
+import LandlordsPage from './pages/LandlordsPage'
+import RentersPage from './pages/RentersPage'
+import RentReportPage from './pages/RentReportPage'
 import AuthForm from './components/Auth/AuthForm'
 import Dashboard from './pages/Dashboard'
 import AdminDashboard from './pages/AdminDashboard'
@@ -126,6 +129,9 @@ function App() {
                   path="/about"
                   element={<AboutPage />}
                 />
+                <Route path="/landlords" element={<LandlordsPage />} />
+                <Route path="/renters" element={<RentersPage />} />
+                <Route path="/rent-report" element={<RentReportPage />} />
                 <Route
                   path="/properties"
                   element={<PropertiesPage />}

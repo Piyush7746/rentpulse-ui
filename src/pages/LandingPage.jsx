@@ -4,6 +4,7 @@ import { Home, Search, MapPin, Building, DollarSign, ArrowRight, User, Star, Shi
 import ApplicationModal from '../components/Applications/ApplicationModal'
 import PropertyDetailsModal from '../components/Properties/PropertyDetailsModal'
 import PublicHeader from '../components/Layout/PublicHeader'
+import PublicFooter from '../components/Public/PublicFooter'
 import PropertyPlaceholder from '../components/Common/PropertyPlaceholder'
 
 const LandingPage = () => {
@@ -97,6 +98,30 @@ const LandingPage = () => {
                         </div>
                     </div>
 
+                </div>
+            </section>
+
+            {/* Audience split */}
+            <section className="pb-20">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-6">
+                    {[
+                        { to: '/landlords', eyebrow: 'For landlords', title: 'Manage rentals without the spreadsheets', text: 'Listings, applications, leases, rent, repairs and paperwork in one dashboard. Free for your first property.', icon: Building, dark: true },
+                        { to: '/renters', eyebrow: 'For renters', title: 'Find, apply and pay rent in one place', text: 'Browse homes, apply online, sign your lease and request repairs from a free tenant portal.', icon: User, dark: false },
+                    ].map(({ to, eyebrow, title, text, icon: Icon, dark }) => (
+                        <Link
+                            key={to}
+                            to={to}
+                            className={`group relative overflow-hidden rounded-3xl p-10 transition-all hover:-translate-y-1 hover:shadow-2xl ${dark ? 'bg-primary-gradient text-white' : 'bg-green-50 border border-green-100 text-gray-900'}`}
+                        >
+                            <Icon className={`h-8 w-8 mb-6 ${dark ? 'text-green-200' : 'text-primary-700'}`} aria-hidden="true" />
+                            <p className={`text-sm font-bold uppercase tracking-widest mb-2 ${dark ? 'text-green-200' : 'text-primary-700'}`}>{eyebrow}</p>
+                            <h2 className="text-2xl md:text-3xl font-bold mb-3">{title}</h2>
+                            <p className={`mb-6 ${dark ? 'text-green-100' : 'text-gray-600'}`}>{text}</p>
+                            <span className="inline-flex items-center gap-2 font-semibold group-hover:gap-3 transition-all">
+                                Learn more <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                            </span>
+                        </Link>
+                    ))}
                 </div>
             </section>
 
@@ -255,30 +280,7 @@ const LandingPage = () => {
                 <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary-900/20 blur-[120px] rounded-full -mr-64 -mt-64"></div>
             </section>
 
-            {/* Footer */}
-            <footer className="bg-white border-t border-gray-100 py-12">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex flex-col md:flex-row justify-between items-center gap-8">
-                        <div className="flex items-center gap-2">
-                            <div className="h-8 w-8 bg-primary-600 rounded-lg flex items-center justify-center shadow-lg shadow-green-900/20">
-                                <Home className="h-4 w-4 text-white" />
-                            </div>
-                            <span className="text-xl font-bold bg-clip-text text-transparent bg-primary-gradient">RentPulse</span>
-                        </div>
-                        <p className="text-gray-500 text-sm">
-                            © 2026 RentPulse. All rights reserved. Professional Property Management Simplified.
-                        </p>
-                        <div className="flex gap-6 text-sm text-gray-500">
-                            <Link to="/terms" className="hover:text-primary-600 transition-colors">Terms & Conditions</Link>
-                            <Link to="/privacy" className="hover:text-primary-600 transition-colors">Privacy Policy</Link>
-                        </div>
-                        <div className="flex gap-6">
-                            <Shield className="h-5 w-5 text-gray-400 hover:text-primary-600 cursor-pointer transition-colors" />
-                            <Zap className="h-5 w-5 text-gray-400 hover:text-primary-600 cursor-pointer transition-colors" />
-                        </div>
-                    </div>
-                </div>
-            </footer>
+            <PublicFooter />
 
             {/* Application Modal */}
             <ApplicationModal

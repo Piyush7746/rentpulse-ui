@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Building, Users, Target, Shield, ArrowRight, CheckCircle, Home, Star } from 'lucide-react';
 import PublicHeader from '../components/Layout/PublicHeader';
+import PublicFooter from '../components/Public/PublicFooter';
 
 const AboutPage = () => {
     const navigate = useNavigate();
@@ -156,6 +157,7 @@ const AboutPage = () => {
                     </button>
                 </div>
             </section>
+            <PublicFooter />
         </div>
     );
 };

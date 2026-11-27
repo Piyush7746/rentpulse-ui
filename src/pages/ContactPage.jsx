@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Mail, Phone, MapPin, Send, MessageSquare, CheckCircle } from 'lucide-react';
 import PublicHeader from '../components/Layout/PublicHeader';
+import PublicFooter from '../components/Public/PublicFooter';
 
 const ContactPage = () => {
     const [formData, setFormData] = useState({
@@ -180,6 +181,7 @@ const ContactPage = () => {
                     </div>
                 </div>
             </div>
+            <PublicFooter />
         </div>
     );
 };

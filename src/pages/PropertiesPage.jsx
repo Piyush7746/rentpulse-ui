@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, MapPin, Building, DollarSign, Filter, X, ArrowUpRight, Eye } from 'lucide-react';
 import PublicHeader from '../components/Layout/PublicHeader';
+import PublicFooter from '../components/Public/PublicFooter';
 import ApplicationModal from '../components/Applications/ApplicationModal';
 import PropertyDetailsModal from '../components/Properties/PropertyDetailsModal';
 import CitySearch from '../components/Common/CitySearch';
@@ -339,6 +340,7 @@ const PropertiesPage = () => {
                 property={viewProperty}
                 onBookNow={(property) => handleBookNow(property)}
             />
+            <PublicFooter />
         </div>
     );
 };
